@@ -1,0 +1,5 @@
+node_modules/
+registry-data/
+deps/
+*.tgz
+.DS_Store
