@@ -124,9 +124,9 @@ function expandCaret(v) {
   ];
 }
 
-function expandTilde(v, partial) {
+function expandTilde(v, bumpMajor) {
   // ~1.2.3 := >=1.2.3 <1.3.0 ; ~1.2 := >=1.2.0 <1.3.0 ; ~1 := >=1.0.0 <2.0.0
-  const upper = partial && (partial[1] === null || partial[1] === undefined)
+  const upper = bumpMajor
     ? { major: v.major + 1, minor: 0, patch: 0 }
     : { major: v.major, minor: v.minor + 1, patch: 0 };
   return [
@@ -158,12 +158,11 @@ function parseRangeSet(text) {
     } else if (token.startsWith('~')) {
       const raw = token.slice(1);
       const parts = raw.split('.');
-      const partial = parts.some(isX);
       const filled = [...parts];
       while (filled.length < 3) filled.push('0');
       const v = parseVersion(filled.join('.'));
       if (!v) throw new Error(`Invalid tilde range: ${token}`);
-      comparators.push(...expandTilde(v, partial ? parts.map((p) => (isX(p) ? null : Number(p))) : null));
+      comparators.push(...expandTilde(v, parts.length < 2));
     } else {
       comparators.push(parseComparator(token));
     }
