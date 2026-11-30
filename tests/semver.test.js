@@ -90,6 +90,13 @@ describe('satisfies', () => {
     assert.equal(satisfies('3.0.0', '^1.0.0 || ^2.0.0'), false);
   });
 
+  it('excludes prereleases unless the range mentions one', () => {
+    assert.equal(satisfies('2.0.0-beta.1', '^1.0.0'), false);
+    assert.equal(satisfies('2.0.0-beta.1', '>=2.0.0-beta.1'), true);
+    assert.equal(satisfies('1.0.0-alpha', '^1.0.0-alpha'), true);
+    assert.equal(satisfies('1.0.0-alpha', '*'), false);
+  });
+
   it('returns false for an invalid version, throws for an invalid range', () => {
     assert.equal(satisfies('not-a-version', '^1.0.0'), false);
     assert.throws(() => satisfies('1.0.0', '>=banana'));

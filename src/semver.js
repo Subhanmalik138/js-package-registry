@@ -181,6 +181,17 @@ export function satisfies(versionInput, rangeInput) {
   if (range === '' || range === '*' || range.toLowerCase() === 'latest') return true;
   return range.split('||').some((alt) => {
     const comps = parseRangeSet(alt);
+    // npm rule: a prerelease version only satisfies a range that mentions a
+    // prerelease of the same major.minor.patch (e.g. ^1.0.0 never matches
+    // 2.0.0-beta.1, even though it sorts below 2.0.0).
+    if (version.prerelease.length > 0) {
+      const allowed = comps.some((c) => c.version
+        && c.version.prerelease.length > 0
+        && c.version.major === version.major
+        && c.version.minor === version.minor
+        && c.version.patch === version.patch);
+      if (!allowed) return false;
+    }
     return comps.every((c) => comparatorSatisfies(version, c));
   });
 }
