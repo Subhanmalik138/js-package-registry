@@ -178,7 +178,10 @@ export function satisfies(versionInput, rangeInput) {
   const version = typeof versionInput === 'string' ? parseVersion(versionInput) : versionInput;
   if (!version) return false;
   const range = String(rangeInput ?? '').trim();
-  if (range === '' || range === '*' || range.toLowerCase() === 'latest') return true;
+  if (range === '' || range === '*' || range.toLowerCase() === 'latest') {
+    // A bare wildcard never matches a prerelease (npm rule).
+    return version.prerelease.length === 0;
+  }
   return range.split('||').some((alt) => {
     const comps = parseRangeSet(alt);
     // npm rule: a prerelease version only satisfies a range that mentions a

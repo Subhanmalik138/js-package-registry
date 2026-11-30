@@ -30,7 +30,7 @@ describe('Registry', () => {
     assert.equal(registry.resolve('demo', 'latest').version, '1.0.0');
     assert.equal(registry.resolve('demo', 'beta').version, '2.0.0-beta.1');
     assert.equal(registry.resolve('demo', '^1.0.0').version, '1.2.0');
-    assert.equal(registry.resolve('demo', '2.0.0').version, null);
+    assert.equal(registry.resolve('demo', '2.0.0'), null);
     assert.equal(registry.resolve('demo', '>=2.0.0-beta.1').version, '2.0.0-beta.1');
     assert.equal(registry.resolve('missing', 'latest'), null);
     assert.deepEqual(registry.listVersions('demo'), ['1.0.0', '1.2.0', '2.0.0-beta.1']);
